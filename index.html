@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenLeaf - Pure Veg Restaurant</title>
+
+<style>
+:root{
+    --primary:#4CAF50;
+    --dark:#2E7D32;
+    --light:#f4f4f4;
+    --text:#333;
+    --white:#fff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:var(--light);
+    color:var(--text);
+}
+
+/* NAV */
+nav{
+    background:white;
+    padding:1rem 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    position:sticky;
+    top:0;
+    z-index: 1000;
+}
+
+.logo{
+    font-size:1.5rem;
+    font-weight:bold;
+    color:var(--dark);
+}
+
+.nav-links button{
+    background:none;
+    border:none;
+    margin-left:20px;
+    cursor:pointer;
+    font-size:1rem;
+    transition: color 0.3s;
+}
+
+.nav-links button:hover{
+    color: var(--primary);
+}
+
+.cart-btn{
+    background:var(--primary)!important;
+    color:white!important;
+    padding:8px 15px;
+    border-radius:20px;
+}
+
+/* SECTIONS */
+.section{
+    display:none;
+    padding:2rem 5%;
+    min-height:80vh;
+}
+
+.section.active{
+    display:block;
+}
+
+/* HERO */
+.hero{
+    text-align:center;
+    padding:4rem 1rem;
+    background:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),
+    url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd');
+    background-size:cover;
+    background-position: center;
+    color:white;
+    border-radius:0 0 20px 20px;
+    margin-bottom: 2rem;
+}
+
+/* MENU */
+.menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:2rem;
+    margin-top:2rem;
+}
+
+.card{
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.card:hover{
+    transform: translateY(-5px);
+}
+
+.card img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+}
+
+.card-body{
+    padding:1rem;
+}
+
+.card-price{
+    color:var(--primary);
+    font-weight:bold;
+    font-size: 1.2rem;
+}
+
+.add-btn{
+    width:100%;
+    padding:10px;
+    background:var(--dark);
+    color:white;
+    border:none;
+    margin-top:10px;
+    cursor:pointer;
+    border-radius:5px;
+    transition: background 0.3s;
+}
+
+.add-btn:hover{
+    background: var(--primary);
+}
+
+/* CART */
+.cart-container{
+    background:white;
+    padding:2rem;
+    border-radius:10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    align-items: center;
+    padding:10px 0;
+    border-bottom:1px solid #eee;
+}
+
+.cart-item button{
+    background: #ff4444;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.total{
+    font-size:1.4rem;
+    font-weight:bold;
+    text-align:right;
+    margin-top:20px;
+}
+
+.checkout-btn{
+    width:100%;
+    padding:15px;
+    background:var(--primary);
+    color:white;
+    border:none;
+    font-size:1.2rem;
+    margin-top:20px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+    z-index: 2000;
+}
+
+.modal-content{
+    background:white;
+    padding:2rem;
+    border-radius:10px;
+    width:300px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.form-group{
+    margin-bottom:10px;
+}
+
+.form-group input{
+    width:100%;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:5px;
+}
+
+/* ADMIN PANEL */
+.admin-panel {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: #e8f5e9;
+    border-radius: 10px;
+}
+
+.order-card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-left: 5px solid var(--primary);
+    border-radius: 4px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">🌿almashh   </div>
+    <div class="nav-links">
+        <button onclick="showSection('home')">Home</button>
+        <button onclick="showSection('menu')">Menu</button>
+        <button onclick="showSection('cart')" class="cart-btn">
+            Cart (<span id="cart-count">0</span>)
+        </button>
+    </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <div class="hero">
+        <h1>100% Pure Vegetarian</h1>
+        <p>Fresh organic food delivered to your door</p>
+        <button onclick="showSection('menu')" style="padding:10px 20px;margin-top:20px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">
+            Order Now
+        </button>
+    </div>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="section">
+    <h2>Our Menu</h2>
+    <div class="menu-grid" id="menu-container"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="section">
+    <h2>Your Cart</h2>
+    <div class="cart-container">
+        <div id="cart-items">
+            <p>Your cart is empty</p>
+        </div>
+        <div class="total">
+            Total: $<span id="cart-total">0</span>
+        </div>
+        <button class="checkout-btn" onclick="openCheckout()">
+            Place Order
+        </button>
+    </div>
+</div>
+
+<!-- DELIVERY FORM -->
+<div id="checkout-modal" class="modal">
+    <div class="modal-content">
+        <h3>Delivery Details</h3>
+        <div class="form-group">
+            <input id="cust-name" placeholder="Full Name">
+        </div>
+        <div class="form-group">
+            <input id="cust-phone" placeholder="Phone Number">
+        </div>
+        <div class="form-group">
+            <input id="cust-address" placeholder="Address">
+        </div>
+        <div class="form-group">
+            <input id="cust-city" placeholder="City">
+        </div>
+        <button class="add-btn" onclick="confirmOrder()">
+            Confirm Order
+        </button>
+        <button onclick="closeCheckout()" style="margin-top:10px; width:100%; padding:10px; background:#ccc; border:none; cursor:pointer;">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<script>
+const menuItems=[
+    {id:1, name:"Pizza", price:12, img:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002"},
+    {id:2, name:"Veg Burger", price:8, img:"https://images.unsplash.com/photo-1550547660-d9450f859349"},
+    {id:3, name:"Pasta", price:10, img:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601"},
+    {id:4, name:"Salad", price:7, img:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd"},
+    {id:5, name:"Sandwich", price:6, img:"https://images.unsplash.com/photo-1528735602780-2552fd46c7af"}
+]
+
+let cart=[]
+let orders = JSON.parse(localStorage.getItem("orders")) || []; 
+
+function showSection(id){
+    document.querySelectorAll('.section')
+        .forEach(s=>s.classList.remove('active'))
+    document.getElementById(id)
+        .classList.add('active')
+    
+    if(id==="menu") renderMenu()
+}
+
+function renderMenu(){
+    const container=document.getElementById('menu-container')
+    container.innerHTML=""
+
+    menuItems.forEach(item=>{
+        container.innerHTML+=`
+        <div class="card">
+            <img src="${item.img}">
+            <div class="card-body">
+                <h3>${item.name}</h3>
+                <div class="card-price">$${item.price}</div>
+                <button class="add-btn" onclick="addToCart(${item.id})">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+        `
+    })
+}
+
+function addToCart(id){
+    const item=menuItems.find(i=>i.id===id)
+    cart.push(item)
+    updateCart()
+    // Optional: Show a toast notification instead of alert
+    // alert(item.name+" added"); 
+}
+
+function updateCart(){
+    document.getElementById('cart-count').innerText=cart.length
+    let html=""
+    let total=0
+
+    cart.forEach((item,index)=>{
+        total+=item.price
+        html+=`
+        <div class="cart-item">
+            <span>${item.name}</span>
+            <span>
+                $${item.price}
+                <button onclick="removeItem(${index})">x</button>
+            </span>
+        </div>
+        `
+    })
+
+    if(cart.length==0){
+        html="<p>Your cart is empty</p>"
+    }
+
+    document.getElementById('cart-items').innerHTML=html
+    document.getElementById('cart-total').innerText=total
+}
+
+function removeItem(i){
+    cart.splice(i,1)
+    updateCart()
+}
+
+/* CHECKOUT */
+function openCheckout(){
+    if(cart.length==0){
+        alert("Cart is empty!")
+        return
+    }
+    document.getElementById("checkout-modal")
+        .style.display="flex"
+}
+
+function closeCheckout(){
+    document.getElementById("checkout-modal")
+        .style.display="none"
+}
+
+function confirmOrder(){
+    let name=document.getElementById("cust-name").value
+    let phone=document.getElementById("cust-phone").value
+    let address=document.getElementById("cust-address").value
+    let city=document.getElementById("cust-city").value
+
+    if(!name || !phone || !address || !city){
+        alert("Please fill all delivery details");
+        return;
+    }
+
+    let order={
+        customer:name,
+        phone:phone,
+        address:address,
+        city:city,
+        items:cart,
+        time:new Date().toLocaleString()
+    };
+
+    orders.push(order)
+    localStorage.setItem("orders",JSON.stringify(orders))
+
+    alert("Order placed successfully!")
+    
+    cart=[]
+    updateCart()
+    closeCheckout()
+    showSection('home')
+}
+
+// Admin Panel Logic
+function loadOrders(){
+    let orders = JSON.parse(localStorage.getItem("orders")) || []
+    let container=document.getElementById("order-list")
+    
+    if(orders.length === 0) {
+        container.innerHTML = "<p>No orders found.</p>";
+        return;
+    }
+
+    container.innerHTML=""
+
+    orders.forEach((order,index)=>{
+        let items=""
+        order.items.forEach(item=>{
+            items+=item.name+" ($"+item.price+") , "
+        })
+
+        container.innerHTML+=`
+        <div class="order-card">
+            <h3>Order #${index+1}</h3>
+            <p><strong>Customer:</strong> ${order.customer}</p>
+            <p><strong>Phone:</strong> ${order.phone}</p>
+            <p><strong>Address:</strong> ${order.address}, ${order.city}</p>
+            <p><strong>Items:</strong> ${items}</p>
+            <p><strong>Time:</strong> ${order.time}</p>
+        </div>
+        `
+    })
+}
+</script>
+
+<!-- Admin Panel Section -->
+<div class="admin-panel">
+    <h2>Admin Panel - Orders</h2>
+    <button onclick="loadOrders()" style="padding:10px 20px; background:var(--dark); color:white; border:none; border-radius:5px; cursor:pointer;">
+        Load Orders
+    </button>
+    <div id="order-list" style="margin-top:20px;"></div>
+</div>
+
+</body>
+</html>
